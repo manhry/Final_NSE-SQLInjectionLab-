@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ product['name'] }} — NexPhone</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex; align-items:center; gap: 1rem;">
+    <a href="{{ url_for('index') }}" class="nav-brand"><span>⬡</span> {{ _('nav_brand') }}</a>
+    <div class="lang-toggle" style="font-size: 0.8rem;">
+      {% if lang == 'en' %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">EN</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">EN</a>
+      {% endif %}
+      | 
+      {% if lang == 'vi' %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">VI</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">VI</a>
+      {% endif %}
+    </div>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode"></button>
+  </div>
+  <ul class="nav-links">
+    <li><a href="{{ url_for('index') }}">{{ _('nav_shop') }}</a></li>
+    <li><a href="{{ url_for('search') }}">{{ _('nav_search') }}</a></li>
+    <li><a href="{{ url_for('consult') }}">{{ _('nav_consult') }}</a></li>
+    {% if session.get('role') == 'admin' %}<li><a href="{{ url_for('admin') }}">{{ _('nav_admin') }}</a></li>{% endif %}
+    {% if session.get('user_id') %}
+    <li><a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">{{ _('nav_logout') }}</a></li>
+    {% else %}
+    <li><a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">{{ _('nav_login') }}</a></li>
+    {% endif %}
+  </ul>
+  {% if secure_mode %}
+  <span class="mode-badge secure">{{ _('mode_secure') }}</span>
+  {% else %}
+  <span class="mode-badge vuln">{{ _('mode_vuln') }}</span>
+  {% endif %}
+</nav>
+
+<div class="container page-wrapper">
+
+  <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm" style="margin-bottom:1.5rem;">
+    {{ _('prod_back') }}
+  </a>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;">
+    <!-- Image -->
+    <div>
+      <div class="detail-image">
+        {% if 'iPhone' in product['name'] %}📱
+        {% elif 'Samsung' in product['name'] %}📲
+        {% elif 'Xiaomi' in product['name'] %}🔴
+        {% elif 'Pixel' in product['name'] %}🟢
+        {% elif 'OnePlus' in product['name'] %}🔵
+        {% elif 'Sony' in product['name'] %}🟣
+        {% else %}📱
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div>
+      <p style="font-family:var(--mono);font-size:.72rem;color:var(--text-muted);margin-bottom:.5rem;">
+        {{ _('prod_id_label') }} {{ product['id'] }}
+      </p>
+
+      <h1 class="page-title">{{ product['name'] }}</h1>
+
+      <div style="font-family:var(--mono);font-size:1.4rem;color:var(--accent);font-weight:600;margin:.75rem 0 1.25rem;">
+        ${{ "%.2f"|format(product['price']) }}
+      </div>
+
+      <p style="color:var(--text-dim);line-height:1.7;margin-bottom:2rem;">
+        {{ product['description'] }}
+      </p>
+
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <a href="{{ url_for('consult') }}" class="btn btn-primary">
+          {{ _('prod_req_consult') }}
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">
+          {{ _('prod_view_all') }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Specs mock -->
+  <div class="section-head" style="margin-top:3rem;">
+    <h2>{{ _('prod_specs') }}</h2>
+  </div>
+
+  <div class="card" style="max-width:600px;">
+    <div class="card-body">
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="color:var(--text-muted);width:40%;">{{ _('prod_spec_model') }}</td>
+            <td>{{ product['name'] }}</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);">{{ _('prod_spec_price') }}</td>
+            <td style="font-family:var(--mono);color:var(--accent);">${{ "%.2f"|format(product['price']) }}</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);">{{ _('prod_spec_avail') }}</td>
+            <td><span style="color:var(--success);">{{ _('prod_spec_instock') }}</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted);">{{ _('prod_spec_warranty') }}</td>
+            <td>{{ _('prod_spec_12mo') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">{{ _('footer_text') }}</footer>
+</body>
+</html>

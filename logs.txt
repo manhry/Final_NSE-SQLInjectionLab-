@@ -1,0 +1,63 @@
+# Phone Shop Security Lab — Request Log
+# Format: [TIMESTAMP] ENDPOINT=... | DATA={...}
+# ─────────────────────────────────────────────────
+[2026-03-19 01:38:07] ENDPOINT=/ | DATA={}
+[2026-03-19 01:38:07] ENDPOINT=/search | DATA={'q': 'iPhone'}
+[2026-03-23 11:21:07] ENDPOINT=/ | DATA={}
+[2026-03-23 11:22:45] ENDPOINT=/login | DATA={'username': "' OR '1'='1", 'password': 'gay'}
+[2026-03-23 11:25:29] ENDPOINT=/ | DATA={}
+[2026-03-23 11:45:24] ENDPOINT=/ | DATA={}
+[2026-03-23 11:45:24] ENDPOINT=/ | DATA={}
+[2026-03-23 11:51:40] ENDPOINT=/ | DATA={}
+[2026-03-23 11:51:44] ENDPOINT=/ | DATA={}
+[2026-03-23 11:51:49] ENDPOINT=/ | DATA={}
+[2026-03-23 11:51:59] ENDPOINT=/product/1 | DATA={'id': 1}
+[2026-03-23 11:52:41] ENDPOINT=/ | DATA={}
+[2026-03-23 11:53:39] ENDPOINT=/login | DATA={'username': "' OR '1'='1", 'password': 'anything'}
+[2026-03-23 11:53:53] ENDPOINT=/login | DATA={'username': "' OR 1=1 --", 'password': ''}
+[2026-03-23 11:53:53] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 11:53:59] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 12:13:38] ENDPOINT=/login | DATA={'username': "' OR '1'='1' --", 'password': 'anything'}
+[2026-03-23 12:13:38] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 12:48:32] ENDPOINT=/ | DATA={}
+[2026-03-23 12:49:46] ENDPOINT=/login | DATA={'username': "' OR '1'='1' --", 'password': 'gayaf'}
+[2026-03-23 12:49:46] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 12:50:29] ENDPOINT=/login | DATA={'username': "' OR '1'='1' --", 'password': 'gayaf'}
+[2026-03-23 12:50:29] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 12:50:34] ENDPOINT=/ | DATA={}
+[2026-03-23 12:50:36] ENDPOINT=/product/2 | DATA={'id': 2}
+[2026-03-23 12:50:44] ENDPOINT=/product/2 | DATA={'id': 2}
+[2026-03-23 12:50:47] ENDPOINT=/search | DATA={'q': ''}
+[2026-03-23 12:51:22] ENDPOINT=/ | DATA={}
+[2026-03-23 12:51:24] ENDPOINT=/search | DATA={'q': ''}
+[2026-03-23 12:51:29] ENDPOINT=/search | DATA={'q': ''}
+[2026-03-23 12:51:38] ENDPOINT=/search | DATA={'q': 'iphone'}
+[2026-03-23 12:51:41] ENDPOINT=/product/1 | DATA={'id': 1}
+[2026-03-23 12:51:49] ENDPOINT=/ | DATA={}
+[2026-03-23 12:51:50] ENDPOINT=/product/1 | DATA={'id': 1}
+[2026-03-23 13:08:57] ENDPOINT=/ | DATA={}
+[2026-03-23 13:09:02] ENDPOINT=/ | DATA={}
+[2026-03-23 13:09:13] ENDPOINT=/ | DATA={}
+[2026-03-23 13:09:19] ENDPOINT=/search | DATA={'q': ''}
+[2026-03-23 13:09:24] ENDPOINT=/ | DATA={}
+[2026-03-23 13:09:52] ENDPOINT=/product/1 | DATA={'id': 1}
+[2026-03-23 13:10:33] ENDPOINT=/login | DATA={'username': 'admin', 'password': 'admin123'}
+[2026-03-23 13:10:33] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 13:13:39] ENDPOINT=/ | DATA={}
+[2026-03-23 13:14:46] ENDPOINT=/ | DATA={}
+[2026-03-23 13:16:08] ENDPOINT=/login | DATA={'username': 'admin', 'password': '123'}
+[2026-03-23 13:16:21] ENDPOINT=/login | DATA={'username': 'admin', 'password': 'admin123'}
+[2026-03-23 13:16:21] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 13:16:38] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 13:16:59] ENDPOINT=/login | DATA={'username': 'user1', 'password': 'pass1'}
+[2026-03-23 13:16:59] ENDPOINT=/ | DATA={}
+[2026-03-23 13:17:04] ENDPOINT=/ | DATA={}
+[2026-03-23 13:17:06] ENDPOINT=/product/2 | DATA={'id': 2}
+[2026-03-23 13:18:19] ENDPOINT=/consult | DATA={'name': 'Nguyễn Kim Định', 'phone': '0351443556', 'message': 'Tôi muốn mua chiếc i phỏn ne này!'}
+[2026-03-23 13:18:45] ENDPOINT=/login | DATA={'username': "' OR '1'='1' --", 'password': ''}
+[2026-03-23 13:18:45] ENDPOINT=/admin | DATA={'user': 'admin'}
+[2026-03-23 13:19:53] ENDPOINT=/ | DATA={}
+[2026-03-23 13:19:57] ENDPOINT=/product/1 | DATA={'id': 1}
+[2026-03-23 13:19:58] ENDPOINT=/ | DATA={}
+[2026-03-23 13:20:00] ENDPOINT=/product/2 | DATA={'id': 2}
+[2026-03-23 13:20:09] ENDPOINT=/ | DATA={}

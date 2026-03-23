@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexPhone — Premium Smartphones</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────── -->
+<nav class="nav">
+  <div style="display:flex; align-items:center; gap: 1rem;">
+    <a href="{{ url_for('index') }}" class="nav-brand">
+      <span>⬡</span> {{ _('nav_brand') }}
+    </a>
+    <!-- Language Toggle -->
+    <div class="lang-toggle" style="font-size: 0.8rem;">
+      {% if lang == 'en' %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">EN</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">EN</a>
+      {% endif %}
+      | 
+      {% if lang == 'vi' %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">VI</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">VI</a>
+      {% endif %}
+    </div>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode"></button>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="{{ url_for('index') }}" class="active">{{ _('nav_shop') }}</a></li>
+    <li><a href="{{ url_for('search') }}">{{ _('nav_search') }}</a></li>
+    <li><a href="{{ url_for('consult') }}">{{ _('nav_consult') }}</a></li>
+    {% if session.get('role') == 'admin' %}
+    <li><a href="{{ url_for('admin') }}">{{ _('nav_admin') }}</a></li>
+    {% endif %}
+    {% if session.get('user_id') %}
+    <li>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">
+        {{ _('nav_logout') }} ({{ session.username }})
+      </a>
+    </li>
+    {% else %}
+    <li><a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">{{ _('nav_login') }}</a></li>
+    {% endif %}
+  </ul>
+
+  <div>
+    {% if secure_mode %}
+    <span class="mode-badge secure">{{ _('mode_secure') }}</span>
+    {% else %}
+    <span class="mode-badge vuln">{{ _('mode_vuln') }}</span>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── Flash Messages ──────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container">
+  {% for category, message in messages %}
+  <div class="flash-msg alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ── Hero ───────────────────────────────────────────────── -->
+<div class="container page-wrapper">
+  <div class="hero">
+    <p class="hero-label">{{ _('hero_label') }}</p>
+    <h1 class="hero-title">
+      {{ _('hero_title_1') }}<br><em>{{ _('hero_title_2') }}</em> {{ _('hero_title_3') }}
+    </h1>
+    <p class="hero-sub">
+      {{ _('hero_sub') }}
+    </p>
+  </div>
+
+  <!-- Products -->
+  <div class="section-head">
+    <h2>{{ _('our_products') }}</h2>
+  </div>
+
+  <div class="product-grid">
+    {% for p in products %}
+    <div class="card product-card">
+      <div class="product-image-slot">
+        {% if 'iPhone' in p['name'] %}📱
+        {% elif 'Samsung' in p['name'] %}📲
+        {% elif 'Xiaomi' in p['name'] %}🔴
+        {% elif 'Pixel' in p['name'] %}🟢
+        {% elif 'OnePlus' in p['name'] %}🔵
+        {% elif 'Sony' in p['name'] %}🟣
+        {% else %}📱
+        {% endif %}
+      </div>
+      <div class="card-body product-info">
+        <div class="product-name">{{ p['name'] }}</div>
+        <div class="product-desc">{{ p['description'] }}</div>
+        <div class="product-price">${{ "%.2f"|format(p['price']) }}</div>
+        <a href="{{ url_for('product_detail', product_id=p['id']) }}"
+           class="btn btn-outline btn-sm" style="margin-top:.75rem;">
+          {{ _('btn_details') }}
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted);">{{ _('no_products') }}</p>
+    {% endfor %}
+  </div>
+
+  <!-- Lab note -->
+  <div class="lab-panel" style="margin-top:3rem;">
+    <div class="lab-panel-title">{{ _('lab_title_attack') }}</div>
+    <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem;">
+      {{ _('lab_desc_1') }}<strong style="color:var(--danger);">{{ _('lab_desc_vuln') }}</strong>{{ _('lab_desc_2') }}<code class="code-inline">SECURE_MODE = True</code>{{ _('lab_desc_3') }}<code class="code-inline">config.py</code>{{ _('lab_desc_4') }}
+    </p>
+    <ul style="list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.75rem;">
+      <li>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-bottom:.25rem;">POST /login</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">{{ _('lab_auth_bypass') }}</div>
+        </div>
+      </li>
+      <li>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-bottom:.25rem;">GET /search?q=</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">{{ _('lab_union_blind') }}</div>
+        </div>
+      </li>
+      <li>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-bottom:.25rem;">POST /consult</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">{{ _('lab_insert_union') }}</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Footer ──────────────────────────────────────────────── -->
+<footer class="footer">
+  {{ _('footer_text') }}
+</footer>
+
+</body>
+</html>

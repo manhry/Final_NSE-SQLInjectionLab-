@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — NexPhone Security Lab</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex; align-items:center; gap: 1rem;">
+    <a href="{{ url_for('index') }}" class="nav-brand"><span>⬡</span> {{ _('nav_brand') }}</a>
+    <div class="lang-toggle" style="font-size: 0.8rem;">
+      {% if lang == 'en' %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">EN</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='en') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">EN</a>
+      {% endif %}
+      | 
+      {% if lang == 'vi' %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--accent); font-weight: bold;">VI</a>
+      {% else %}
+      <a href="{{ url_for('set_lang', lang_code='vi') }}" style="text-decoration: none; color: var(--text-muted); font-weight: normal;">VI</a>
+      {% endif %}
+    </div>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode"></button>
+  </div>
+  <ul class="nav-links">
+    <li><a href="{{ url_for('index') }}">{{ _('nav_shop') }}</a></li>
+    <li><a href="{{ url_for('search') }}">{{ _('nav_search') }}</a></li>
+    <li><a href="{{ url_for('admin') }}" class="active">{{ _('nav_admin') }}</a></li>
+    <li><a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">{{ _('nav_logout') }}</a></li>
+  </ul>
+  {% if secure_mode %}
+  <span class="mode-badge secure">{{ _('mode_secure') }}</span>
+  {% else %}
+  <span class="mode-badge vuln">{{ _('mode_vuln') }}</span>
+  {% endif %}
+</nav>
+
+<div class="container page-wrapper">
+
+  <div class="hero" style="padding-bottom:1.5rem;">
+    <p class="hero-label">{{ _('admin_label') }}</p>
+    <h1 class="page-title">{{ _('admin_title') }}</h1>
+    <p class="page-subtitle">
+      {{ _('admin_logged_in') }} <span class="code-inline">{{ session.username }}</span>
+      <span class="role-badge admin">admin</span>
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">{{ _('admin_stat_users') }}</div>
+      <div class="stat-value">{{ total_users }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">{{ _('admin_stat_consults') }}</div>
+      <div class="stat-value">{{ total_consult }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">{{ _('admin_stat_sec') }}</div>
+      <div class="stat-value" style="font-size:1.2rem;padding-top:.4rem;">
+        {% if secure_mode %}
+        <span style="color:var(--success);">SECURE</span>
+        {% else %}
+        <span style="color:var(--danger);">VULN</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">{{ _('admin_stat_logs') }}</div>
+      <div class="stat-value">{{ last_logs|length }}</div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="section-head">
+    <h2>{{ _('admin_users_title') }}</h2>
+  </div>
+  <div class="card" style="margin-bottom:2rem;">
+    <div class="card-body" style="padding:0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{{ _('login_username') }}</th>
+            <th>{{ _('admin_users_pwd') }}</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td style="font-family:var(--mono);">{{ u['id'] }}</td>
+            <td><strong style="color:var(--text);">{{ u['username'] }}</strong></td>
+            <td>
+              <span class="code-inline" style="word-break:break-all;">
+                {{ u['password'] }}
+              </span>
+              {% if not secure_mode %}
+              <span style="font-size:.68rem;color:var(--danger);margin-left:.5rem;">{{ _('admin_users_plain') }}</span>
+              {% else %}
+              <span style="font-size:.68rem;color:var(--success);margin-left:.5rem;">{{ _('admin_users_hash') }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u['role'] == 'admin' %}
+              <span class="role-badge admin">{{ u['role'] }}</span>
+              {% else %}
+              <span class="role-badge customer">{{ u['role'] }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Consultations Table -->
+  <div class="section-head">
+    <h2>{{ _('admin_cons_title') }}</h2>
+  </div>
+  <div class="card" style="margin-bottom:2rem;">
+    <div class="card-body" style="padding:0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{{ _('consult_name') }}</th>
+            <th>{{ _('consult_phone') }}</th>
+            <th>{{ _('consult_msg') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in consultations %}
+          <tr>
+            <td style="font-family:var(--mono);">{{ c['id'] }}</td>
+            <td style="color:var(--text);">{{ c['name'] }}</td>
+            <td style="font-family:var(--mono);font-size:.8rem;">{{ c['phone'] }}</td>
+            <td style="max-width:300px;word-break:break-word;">{{ c['message'] }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="text-align:center;color:var(--text-muted);">{{ _('admin_cons_empty') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="section-head">
+    <h2>{{ _('admin_logs_title') }}</h2>
+  </div>
+  <div class="card" style="margin-bottom:2rem;">
+    <div class="card-body">
+      {% if last_logs %}
+      {% for line in last_logs %}
+      <div class="log-entry">{{ line }}</div>
+      {% endfor %}
+      {% else %}
+      <p style="color:var(--text-muted);font-size:.85rem;">{{ _('admin_logs_empty') }}</p>
+      {% endif %}
+      <p style="margin-top:.75rem;font-size:.75rem;color:var(--text-muted);">
+        {{ _('admin_logs_note') }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Security Comparison Box -->
+  <div class="section-head">
+    <h2>{{ _('admin_sec_ref') }}</h2>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem;">
+    <!-- Vulnerable column -->
+    <div style="border:1px solid rgba(255,77,106,.3);border-radius:var(--radius-lg);padding:1.25rem;background:rgba(255,77,106,.04);">
+      <p style="font-family:var(--mono);font-size:.72rem;color:var(--danger);letter-spacing:1px;text-transform:uppercase;margin-bottom:.75rem;">
+        ⚠ {{ _('admin_mode_vuln') }}
+      </p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;">
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_1') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_2') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_3') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_4') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_5') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_6') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">❌ {{ _('admin_vuln_7') }}</li>
+      </ul>
+    </div>
+    <!-- Secure column -->
+    <div style="border:1px solid rgba(46,213,115,.3);border-radius:var(--radius-lg);padding:1.25rem;background:rgba(46,213,115,.04);">
+      <p style="font-family:var(--mono);font-size:.72rem;color:var(--success);letter-spacing:1px;text-transform:uppercase;margin-bottom:.75rem;">
+        ✔ {{ _('admin_mode_sec') }}
+      </p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;">
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_1') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_2') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_3') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_4') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_5') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_6') }}</li>
+        <li style="font-size:.82rem;color:var(--text-muted);">✅ {{ _('admin_sec_7') }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SQLMap guide snippet -->
+  <div class="lab-panel">
+    <div class="lab-panel-title">{{ _('admin_sqlmap_title') }}</div>
+    <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:.75rem;">
+      {{ _('admin_sqlmap_desc') }}
+    </p>
+    <div class="sql-box" style="color:#7adbff;border-left-color:var(--accent);">
+# Enumerate databases via login form
+sqlmap -u "http://127.0.0.1:5000/login" \
+  --data="username=admin&password=123" --method=POST --dbs
+
+# Dump all tables via consult form
+sqlmap -u "http://127.0.0.1:5000/consult" \
+  --data="name=test&phone=123&message=hi" --method=POST --dump
+
+# Test search GET parameter
+sqlmap -u "http://127.0.0.1:5000/search?q=iPhone" --dbs</div>
+  </div>
+
+</div>
+
+<footer class="footer">{{ _('footer_text') }}</footer>
+</body>
+</html>
